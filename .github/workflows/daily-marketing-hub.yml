@@ -1,16 +1,18 @@
 name: Daily Marketing Hub
 
 # Boyer Law Firm: weekdays 05:45 UTC = 08:45 Istanbul (Turkey has no DST).
+# Boyer Global:   weekdays 05:52 UTC = 08:52 Istanbul.
 # The briefing reaches Slack and e-mail around 09:00 Istanbul.
 # Minutes are offset from :00 because GitHub delays jobs scheduled on the hour.
 # Adding a brand: add brands/<slug>/brand.yaml, a cron line, and a case below.
 on:
   schedule:
     - cron: "45 5 * * 1-5"  # boyer-law-firm
+    - cron: "52 5 * * 1-5"  # boyer-global
   workflow_dispatch:
     inputs:
       brand:
-        description: "Brand slug (boyer-law-firm, or all)"
+        description: "Brand slug (boyer-law-firm, boyer-global, or all)"
         required: true
         default: boyer-law-firm
       send:
@@ -41,6 +43,7 @@ jobs:
           all="[${all%,}]"
           case "$SCHEDULE" in
             "45 5 * * 1-5") echo 'brands=["boyer-law-firm"]' >> "$GITHUB_OUTPUT" ;;
+            "52 5 * * 1-5") echo 'brands=["boyer-global"]' >> "$GITHUB_OUTPUT" ;;
             *)
               if [ "$BRAND_INPUT" = "all" ]; then
                 echo "brands=$all" >> "$GITHUB_OUTPUT"
@@ -67,6 +70,7 @@ jobs:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+      SEMRUSH_API_KEY: ${{ secrets.SEMRUSH_API_KEY }}
       YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
       META_AD_LIBRARY_TOKEN: ${{ secrets.META_AD_LIBRARY_TOKEN }}
@@ -82,6 +86,8 @@ jobs:
       GSC_SERVICE_ACCOUNT_JSON_BOYER: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON_BOYER }}
       SLACK_WEBHOOK_URL_BOYER: ${{ secrets.SLACK_WEBHOOK_URL_BOYER }}
       BRIEFING_EMAIL_TO_BOYER: ${{ secrets.BRIEFING_EMAIL_TO_BOYER }}
+      SLACK_WEBHOOK_URL_BOYERGLOBAL: ${{ secrets.SLACK_WEBHOOK_URL_BOYERGLOBAL }}
+      BRIEFING_EMAIL_TO_BOYERGLOBAL: ${{ secrets.BRIEFING_EMAIL_TO_BOYERGLOBAL }}
     steps:
       - uses: actions/checkout@v4
 
