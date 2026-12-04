@@ -14,6 +14,7 @@ The routine runs itself. The team keeps its time for creative work.
 
 > 🇹🇷 **Kısaca:** Sistem her sabah beş işi kendisi yapar:
 > - Türkçe arama talebini ve Search Console fırsatlarını tarar.
+> - Semrush'tan sıralamaları, 4–20. sıradaki kelimeleri, sıra kayıplarını, backlinkleri ve Site Audit sağlığını çeker.
 > - Göç, vize ve "Amerika'da yaşam" kısa video trendlerini çıkarır.
 > - ChatGPT, Gemini, Perplexity ve Claude'un "Florida'da Türk avukat" gibi sorularda Boyer'i önerip önermediğini ölçer.
 > - Gozel, Alaz, Yellow gibi rakip büroların sayfalarını izler.
@@ -62,7 +63,7 @@ actually ran.
 ## How it works
 
 ```
-                 ┌──────── brands/boyer-law-firm/brand.yaml ─────────┐
+                 ┌──────── brands/<brand>/brand.yaml ────────────────┐
                  │ practice areas · 10 competitor firms · 8 AI prompts│
                  │ voice · Florida Bar advertising rules · env names  │
                  └─────────────────────────┬─────────────────────────┘
@@ -126,6 +127,7 @@ missing key in the briefing's system notes.
 | Module | Answers | Sources |
 |---|---|---|
 | [`seo-hunter`](modules/seo-hunter/main.py) | Which queries are we nearly winning? What are Turkish speakers in Türkiye and the US starting to search? Which topics have no page? What's broken on-page? | Search Console API, Google autocomplete, Google Trends RSS, own sitemap |
+| [`semrush`](modules/semrush/main.py) | Which keywords rank 4–20 with real volume (TR and US)? What moved up or dropped since yesterday? Which domains compete for our keywords? Did Authority Score, backlinks or Site Health change? | Semrush Analytics API (`domain_ranks`, `domain_organic`, `domain_organic_organic`, `phrase_this`), Backlinks API, Projects API (Site Audit) |
 | [`viral-radar`](modules/viral-radar/main.py) | Which short videos about visas, Green Cards and life in the US are beating their own account's baseline? Which hook formula and format do they use? | YouTube Data API v3; optional TikTok/Instagram adapters |
 | [`ai-visibility-geo`](modules/ai-visibility-geo/main.py) | Do AI assistants recommend Boyer, at what rank, next to which firms, citing which sites? What did we win or lose since yesterday? Are AI crawlers allowed, does `llms.txt` exist? | OpenAI Responses + web search, Gemini + Google Search grounding, Perplexity Sonar, Claude + web search |
 | [`competitor-spy`](modules/competitor-spy/main.py) | Which competitor changed offers ("ücretsiz ön görüşme"), fees or services? How do our reviews compare? | Page snapshots + diff, Google Places API, Meta Ad Library API |
@@ -161,6 +163,7 @@ Where to get the keys:
 - **Search Console:** create a service account in Google Cloud, enable the *Search Console API*, and add the service-account e-mail as a user on the `floridaturkavukat.com` property.
 - **YouTube / Places:** API keys from the same Google Cloud project.
 - **Slack:** an *Incoming Webhook* on the marketing channel.
+- **Semrush:** *Subscription info → API Keys* in Semrush; save it as the `SEMRUSH_API_KEY` secret. Every call costs API units. Each brand's `modules.semrush` block sets line limits, and the briefing shows the units each run used (`units_estimate`). With the defaults a run costs about 500–1,000 units per brand. For Site Health, set `site_audit_project_id` to the number in your Site Audit project URL.
 
 **More sites or brands.** The engine is brand-agnostic. To run it for another site,
 such as boyerlawfirm.com (EN) or the Spanish and French sites:
@@ -175,7 +178,7 @@ channel.
 
 | Source | Access | Note |
 |---|---|---|
-| Search Console, YouTube Data, Places, Meta Ad Library, OpenAI, Gemini, Perplexity, Anthropic | official APIs | subject to each provider's quotas and pricing |
+| Search Console, Semrush, YouTube Data, Places, Meta Ad Library, OpenAI, Gemini, Perplexity, Anthropic | official APIs | subject to each provider's quotas and pricing |
 | Google autocomplete, Google Trends RSS | public endpoints | lightweight, once a day |
 | Competitor web pages | plain HTTP / optional Playwright | public pages only, honest User-Agent, once a day |
 | TikTok, Instagram Reels | **off by default** | no official trends API; the Apify adapters are opt-in and their use is governed by those platforms' terms |
@@ -210,10 +213,11 @@ The pipeline also calls its Python tools directly:
 ```
 .
 ├── .github/workflows/      daily-marketing-hub.yml · tests.yml
-├── brands/boyer-law-firm/  brand.yaml
+├── brands/                 boyer-law-firm/ · boyer-global/  (brand.yaml)
 ├── hub/                    config · storage · http · llm · notify · igkit · run_all
 ├── modules/
 │   ├── seo-hunter/         main.py
+│   ├── semrush/            main.py
 │   ├── viral-radar/        main.py
 │   ├── ai-visibility-geo/  main.py
 │   ├── competitor-spy/     main.py
