@@ -16,7 +16,7 @@ import time
 
 from .config import ROOT, list_brands, load_brand
 
-COLLECTORS = ["seo-hunter", "viral-radar", "ai-visibility-geo", "competitor-spy"]
+COLLECTORS = ["seo-hunter", "semrush", "viral-radar", "ai-visibility-geo", "competitor-spy"]
 
 
 def run_brand(slug: str, args) -> int:
