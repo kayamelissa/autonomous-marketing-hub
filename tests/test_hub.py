@@ -23,8 +23,9 @@ def mod(name):
     return m
 
 
-seo, viral, geo, spy, rep = (mod(n) for n in
-                             ["seo-hunter", "viral-radar", "ai-visibility-geo", "competitor-spy", "content-repurposer"])
+seo, viral, geo, spy, rep, sem = (mod(n) for n in
+                                  ["seo-hunter", "viral-radar", "ai-visibility-geo", "competitor-spy",
+                                   "content-repurposer", "semrush"])
 
 
 # ----------------------------------------------------------------- text
@@ -111,7 +112,7 @@ def test_briefing_with_llm_scores_english_hooks(monkeypatch, tmp_path):
 
 
 def test_offline_pipeline(tmp_path):
-    for slug in ("boyer-law-firm",):
+    for slug in ("boyer-law-firm", "boyer-global"):
         rc = subprocess.call([sys.executable, "-m", "hub.run_all", "--brand", slug, "--fixtures", str(FIX),
                               "--no-send", "--date", "2099-01-01"], cwd=ROOT,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -121,7 +122,7 @@ def test_offline_pipeline(tmp_path):
         report.unlink()
     import shutil
 
-    for slug in ("boyer-law-firm",):
+    for slug in ("boyer-law-firm", "boyer-global"):
         shutil.rmtree(ROOT / "data" / slug / "2099-01-01", ignore_errors=True)
 
 
@@ -144,5 +145,44 @@ def test_turkish_briefing_skips_hook_scores(monkeypatch):
     assert "hook score" not in md and "Onayına hazır" in md
 
 
-def test_brand_profile_has_no_placeholders():
-    assert load_brand("boyer-law-firm").todo_fields() == []
+@pytest.mark.parametrize("slug", ["boyer-law-firm", "boyer-global"])
+def test_brand_profile_has_no_placeholders(slug):
+    assert load_brand(slug).todo_fields() == []
+
+
+# ----------------------------------------------------------------- semrush
+def test_semrush_csv_and_errors():
+    rows = sem.parse_csv("Keyword;Position;Previous Position;Search Volume;Url\ne2 vizesi;7;9;2900;https://x.com/e2\n")
+    assert rows == [{"keyword": "e2 vizesi", "position": 7, "previous_position": 9, "volume": 2900, "url": "https://x.com/e2"}]
+    assert sem.parse_csv("ERROR 50 :: NOTHING FOUND") == []
+    with pytest.raises(sem.SemrushError):
+        sem.parse_csv("ERROR 132 :: API UNITS BALANCE IS ZERO")
+
+
+def test_semrush_deltas_and_striking_distance():
+    before = [{"database": "tr", "keyword": "a", "position": 9}, {"database": "tr", "keyword": "gone", "position": 5}]
+    today = [{"database": "tr", "keyword": "a", "position": 6, "volume": 500},
+             {"database": "tr", "keyword": "b", "position": 15, "volume": 900}]
+    kws, movers, new, lost = sem.keyword_deltas(today, before)
+    assert kws[0]["change"] == 3 and movers[0]["keyword"] == "a"
+    assert [k["keyword"] for k in new] == ["b"] and [k["keyword"] for k in lost] == ["gone"]
+    # first run: fall back to Semrush's own previous position
+    first, *_ = sem.keyword_deltas([{"database": "tr", "keyword": "c", "position": 4, "previous_position": 10}], [])
+    assert first[0]["change"] == 6
+    sd = sem.striking_distance(kws, {"striking_positions": [4, 20], "striking_min_volume": 10})
+    assert [k["keyword"] for k in sd] == ["b", "a"]
+
+
+def test_semrush_skips_without_key(monkeypatch):
+    monkeypatch.delenv("SEMRUSH_API_KEY", raising=False)
+    payload, warnings = sem.collect(load_brand("boyer-global"), "2099-01-03", None)
+    assert payload == {"configured": False} and "SEMRUSH_API_KEY" in warnings[0]
+
+
+def test_semrush_in_briefing():
+    brand = load_brand("boyer-global")
+    payload, _ = sem.collect(brand, "2099-01-04", FIX)
+    out = {"semrush": {"warnings": [], **payload}}
+    assert payload["site_audit"]["site_health"] == 89 and payload["units_estimate"] > 0
+    md = rep.build(brand, "2099-01-04", out)
+    assert "Semrush · boyerglobal.com" in md and "Site Sağlığı %89" in md
