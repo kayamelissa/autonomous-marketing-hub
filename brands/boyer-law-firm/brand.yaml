@@ -97,6 +97,27 @@ modules:
     topic_words: [vize, green card, amerika, abd, göçmen, avukat, uscis, boşanma, velayet, miras, şirket]
     quick_win_positions: [4, 20]
     quick_win_min_impressions: 20
+  semrush:
+    manual_minutes: 15
+    api_key_env: SEMRUSH_API_KEY
+    domain: floridaturkavukat.com
+    # Turkish speakers searching from Türkiye and from the US
+    databases: [tr, us]
+    # Units per run ≈ (10 + 10×keyword_limit + 40×competitor_limit + 10×seed_limit) × databases + 40
+    keyword_limit: 30
+    competitor_limit: 3
+    seed_limit: 6
+    seed_keywords:
+      - florida türk avukat
+      - amerika türk avukat
+      - e2 vizesi
+      - green card avukatı
+      - amerikada şirket kurmak
+      - eb5 vizesi
+    striking_positions: [4, 20]
+    striking_min_volume: 10
+    # Optional: id of a Semrush Site Audit project for this domain (Projects → Site Audit URL)
+    site_audit_project_id:
   viral-radar:
     manual_minutes: 20
     window_hours: 48
