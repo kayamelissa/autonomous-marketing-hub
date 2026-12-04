@@ -28,8 +28,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from hub import igkit, llm, notify  # noqa: E402
 from hub.config import load_brand  # noqa: E402
 from hub.storage import read_output, write_report  # noqa: E402
+from hub.text import fold as fold_q  # noqa: E402
 
-MODULES = ["seo-hunter", "viral-radar", "ai-visibility-geo", "competitor-spy"]
+MODULES = ["seo-hunter", "semrush", "viral-radar", "ai-visibility-geo", "competitor-spy"]
 PROMPT_PATH = Path(__file__).with_name("prompt.md")
 L = {
     "tr": {"title": "Günlük Pazarlama Brifingi", "done": "✅ Otomatik yapıldı",
@@ -45,13 +46,15 @@ L = {
 
 def did_work(module: str, o: dict) -> bool:
     """True when a collector actually gathered data (drives the time-saved line)."""
-    return bool({
-        "seo-hunter": o.get("all_suggestions") or o.get("pages_checked") or o.get("gsc_totals_28d"),
-        "viral-radar": o.get("videos_scanned"),
-        "ai-visibility-geo": [r for r in o.get("results", []) if "error" not in r],
-        "competitor-spy": o.get("reviews") or any(p.get("status", "").startswith(("changed", "no change", "baseline"))
-                                                  for c in o.get("competitors", []) for p in c.get("pages", [])),
-    }.get(module))
+    checks = {
+        "seo-hunter": lambda: o.get("all_suggestions") or o.get("pages_checked") or o.get("gsc_totals_28d"),
+        "semrush": lambda: o.get("configured") and (o.get("overview") or o.get("backlinks") or o.get("site_audit")),
+        "viral-radar": lambda: o.get("videos_scanned"),
+        "ai-visibility-geo": lambda: [r for r in o.get("results", []) if "error" not in r],
+        "competitor-spy": lambda: o.get("reviews") or any(p.get("status", "").startswith(("changed", "no change", "baseline"))
+                                                          for c in o.get("competitors", []) for p in c.get("pages", [])),
+    }
+    return bool(checks[module]()) if module in checks else False
 
 
 # --------------------------------------------------------------------------- digest
@@ -63,6 +66,16 @@ def digest(outputs: dict[str, dict]) -> dict:
                                           "content_gaps", "trending", "site_audit")}
         d["seo"]["quick_wins"] = (s.get("quick_wins") or [])[:10]
         d["seo"]["site_audit"] = (s.get("site_audit") or [])[:8]
+    if (sm := outputs.get("semrush")) and sm.get("configured"):
+        d["semrush"] = {k: sm.get(k) for k in ("domain", "overview", "backlinks", "site_audit")}
+        d["semrush"]["striking_distance"] = [{k: x.get(k) for k in ("database", "keyword", "position", "volume", "url")}
+                                             for x in (sm.get("striking_distance") or [])[:10]]
+        d["semrush"]["movers"] = [{k: x.get(k) for k in ("database", "keyword", "position", "change", "url")}
+                                  for x in (sm.get("movers") or [])[:8]]
+        d["semrush"]["lost_keywords"] = [x.get("keyword") for x in (sm.get("lost_keywords") or [])[:8]]
+        d["semrush"]["competitors"] = {db: [c.get("domain") for c in rows[:5]]
+                                       for db, rows in (sm.get("competitors") or {}).items()}
+        d["semrush"]["seed_volumes"] = (sm.get("seed_volumes") or [])[:10]
     if v := outputs.get("viral-radar"):
         d["viral"] = {"top_videos": [{k: x.get(k) for k in ("platform", "account", "views", "outlier_multiple",
                                                             "hook", "hook_formula", "formats", "sound", "url")}
@@ -92,6 +105,13 @@ def automatic_lines(outputs: dict[str, dict], lang: str) -> list[str]:
                       + (", Search Console verisi çekildi" if gsc else "") if tr else
                       f"Scanned {len(s.get('all_suggestions', []))} search suggestions and {s.get('pages_checked', 0)} pages"
                       + (", pulled Search Console" if gsc else "")))
+    if (sm := outputs.get("semrush")) and sm.get("configured"):
+        n, dbs = len(sm.get("keywords") or []), "/".join(sm.get("databases") or [])
+        extra = (" + Site Audit" if sm.get("site_audit") else "") + (" + backlink" if sm.get("backlinks") else "")
+        lines.append((f"Semrush: {n} sıralanan anahtar kelime ({dbs}) önceki günle karşılaştırıldı{extra}, "
+                      f"~{sm.get('units_estimate', 0)} API birimi" if tr else
+                      f"Semrush: compared {n} ranking keywords ({dbs}) with the last run{extra}, "
+                      f"~{sm.get('units_estimate', 0)} API units"))
     if v := outputs.get("viral-radar"):
         lines.append((f"{v.get('videos_scanned', 0)} kısa video ({', '.join(v.get('platforms', [])) or '-'}) hesabın kendi ortalamasına göre sıralandı"
                       if tr else f"Ranked {v.get('videos_scanned', 0)} short videos ({', '.join(v.get('platforms', [])) or '-'}) by multiple over account baseline"))
@@ -116,6 +136,29 @@ def fallback_actions(outputs: dict[str, dict], lang: str, t: dict, brand_review_
                      f"`{q['page'].split('//')[-1]}` başlığına ve ilk paragrafına bu ifadeyi ekle (~15 dk)") if tr else
                     (f"**Update page** · \"{q['query']}\" ranks {q['position']} with {q['impressions']} impressions. "
                      f"Add the phrase to the title and first paragraph of `{q['page'].split('//')[-1]}` (~15 min)"))
+    sm = outputs.get("semrush") or {}
+    gsc_queries = {fold_q(q["query"]) for q in (s.get("quick_wins") or [])}
+    picked = [k for k in (sm.get("striking_distance") or []) if fold_q(k["keyword"]) not in gsc_queries][:2]
+    for k in picked:
+        page = (k.get("url") or "").split("//")[-1] or "—"
+        todo.append((f"**Sayfa güncelle (Semrush)** · \"{k['keyword']}\" {k['database'].upper()} Google'da "
+                     f"{k['position']}. sırada, aylık {k.get('volume')} arama. `{page}` sayfasında bu ifadeyi başlığa "
+                     f"ve bir SSS cevabına ekle (~15 dk)") if tr else
+                    (f"**Update page (Semrush)** · \"{k['keyword']}\" ranks {k['position']} in {k['database'].upper()} "
+                     f"with {k.get('volume')} monthly searches. Add it to the title and an FAQ answer on `{page}` (~15 min)"))
+    shown = {(k["database"], k["keyword"]) for k in picked}
+    drops = [k for k in (sm.get("movers") or []) if (k.get("change") or 0) <= -3
+             and (k["database"], k["keyword"]) not in shown][:1]
+    for k in drops:
+        todo.append((f"**Sıra kaybı** · \"{k['keyword']}\" {-k['change']} basamak düştü (şimdi {k['position']}.). "
+                     f"Sayfayı ve rakiplerin yeni içeriğini kontrol et (~15 dk)") if tr else
+                    (f"**Ranking drop** · \"{k['keyword']}\" fell {-k['change']} places (now {k['position']}). "
+                     f"Check the page and competitors' new content (~15 min)"))
+    if (au := sm.get("site_audit")) and au.get("errors"):
+        todo.append((f"**Site Audit** · Site Sağlığı %{au.get('site_health')}, {au['errors']} hata. "
+                     f"Semrush Site Audit'te en üstteki hatayı düzelt (~20 dk)") if tr else
+                    (f"**Site Audit** · Site Health {au.get('site_health')}%, {au['errors']} errors. "
+                     f"Fix the top error in Semrush Site Audit (~20 min)"))
     for g in (s.get("content_gaps") or [])[:2]:
         todo.append((f"**Yeni içerik** · \"{g}\" aranıyor ama sitede karşılığı yok: SSS maddesi ya da kısa sayfa (~30 dk)") if tr else
                     (f"**New content** · \"{g}\" has demand but no matching page: add an FAQ or short page (~30 min)"))
@@ -171,6 +214,36 @@ def data_tables(outputs: dict[str, dict], lang: str) -> str:
                "| Sorgu | Gösterim | Sıra | Sayfa |" if tr else "| Query | Impressions | Position | Page |", "|---|---|---|---|"]
         for q in s["quick_wins"][:8]:
             md.append(f"| {q['query']} | {q['impressions']} | {q['position']} | {q['page'].split('//')[-1]} |")
+    sm = outputs.get("semrush")
+    if sm and sm.get("configured") and sm.get("overview"):
+        def chg(v):
+            return f" ({'+' if v > 0 else ''}{v})" if isinstance(v, (int, float)) and v else ""
+        md += ["", f"**Semrush · {sm.get('domain')}**", "",
+               "| Veritabanı | Organik kelime | Tahmini trafik | Semrush sırası |" if tr else
+               "| Database | Organic keywords | Est. traffic | Semrush rank |", "|---|---|---|---|"]
+        for db, o in sm["overview"].items():
+            md.append(f"| {db.upper()} | {o.get('organic_keywords', '—')}{chg(o.get('keywords_change'))} | "
+                      f"{o.get('organic_traffic', '—')}{chg(o.get('traffic_change'))} | {o.get('rank') or '—'} |")
+        if b := sm.get("backlinks"):
+            md += ["", (f"Authority Score {b.get('ascore', '—')}{chg(b.get('ascore_change'))} · "
+                        f"{b.get('total', '—')} backlink · {b.get('domains_num', '—')} yönlendiren alan adı"
+                        f"{chg(b.get('domains_change'))}") if tr else
+                   (f"Authority Score {b.get('ascore', '—')}{chg(b.get('ascore_change'))} · "
+                    f"{b.get('total', '—')} backlinks · {b.get('domains_num', '—')} referring domains{chg(b.get('domains_change'))}")]
+        if au := sm.get("site_audit"):
+            md += ["", (f"Site Audit: Site Sağlığı %{au.get('site_health', '—')} · {au.get('errors', 0)} hata · "
+                        f"{au.get('warnings', 0)} uyarı · {au.get('pages_crawled', '—')} sayfa") if tr else
+                   (f"Site Audit: Site Health {au.get('site_health', '—')}% · {au.get('errors', 0)} errors · "
+                    f"{au.get('warnings', 0)} warnings · {au.get('pages_crawled', '—')} pages")]
+        if sd := sm.get("striking_distance"):
+            md += ["", "**Semrush: 4–20. sıradaki kelimeler**" if tr else "**Semrush: keywords in positions 4–20**", "",
+                   "| Kelime | DB | Sıra | Değişim | Hacim | Sayfa |" if tr else
+                   "| Keyword | DB | Position | Change | Volume | Page |", "|---|---|---|---|---|---|"]
+            for k in sd[:8]:
+                ch = k.get("change")
+                ch = f"{'▲' if ch > 0 else '▼'}{abs(ch)}" if ch else "—"
+                md.append(f"| {k['keyword']} | {k['database'].upper()} | {k['position']} | {ch} | {k.get('volume', '—')} | "
+                          f"{(k.get('url') or '').split('//')[-1] or '—'} |")
     c = outputs.get("competitor-spy")
     if c and c.get("reviews"):
         md += ["", "**Google yorumları**" if tr else "**Google reviews**", "",

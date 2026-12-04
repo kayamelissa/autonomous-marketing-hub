@@ -21,6 +21,11 @@ the manager can ship after a yes, built from the DATA:
 - A page / FAQ / blog brief for the strongest SEO opportunity (a quick win or a
   content gap): target query, suggested title (≤60 chars), H2 outline, and one
   40–60 word answer block written so AI engines can quote it.
+  DATA.semrush.striking_distance (keywords ranking 4–20 with real search
+  volume) counts as a quick win too; name the database (TR or US).
+- A ranking or site-health fix when DATA.semrush shows a keyword that dropped
+  3+ places (movers with negative change), lost keywords, or Site Audit errors:
+  which page, what to change.
 - A GEO fix for any AI prompt where the brand is missing or lost ground: which
   page to change, the exact sentence to add, and which cited domains to get
   listed on.
