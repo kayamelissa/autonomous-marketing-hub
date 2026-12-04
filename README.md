@@ -14,7 +14,7 @@ The routine runs itself. The team keeps its time for creative work.
 
 > 🇹🇷 **Kısaca:** Sistem her sabah beş işi kendisi yapar:
 > - Türkçe arama talebini ve Search Console fırsatlarını tarar.
-> - Semrush'tan sıralamaları, 4–20. sıradaki kelimeleri, sıra kayıplarını, backlinkleri ve Site Audit sağlığını çeker.
+> - Boyer Global (boyerglobal.com) için Semrush'tan sıralamaları, 4–20. sıradaki kelimeleri, sıra kayıplarını, backlinkleri ve Site Audit sağlığını çeker.
 > - Göç, vize ve "Amerika'da yaşam" kısa video trendlerini çıkarır.
 > - ChatGPT, Gemini, Perplexity ve Claude'un "Florida'da Türk avukat" gibi sorularda Boyer'i önerip önermediğini ölçer.
 > - Gozel, Alaz, Yellow gibi rakip büroların sayfalarını izler.
@@ -127,7 +127,7 @@ missing key in the briefing's system notes.
 | Module | Answers | Sources |
 |---|---|---|
 | [`seo-hunter`](modules/seo-hunter/main.py) | Which queries are we nearly winning? What are Turkish speakers in Türkiye and the US starting to search? Which topics have no page? What's broken on-page? | Search Console API, Google autocomplete, Google Trends RSS, own sitemap |
-| [`semrush`](modules/semrush/main.py) | Which keywords rank 4–20 with real volume (TR and US)? What moved up or dropped since yesterday? Which domains compete for our keywords? Did Authority Score, backlinks or Site Health change? | Semrush Analytics API (`domain_ranks`, `domain_organic`, `domain_organic_organic`, `phrase_this`), Backlinks API, Projects API (Site Audit) |
+| [`semrush`](modules/semrush/main.py) | Which keywords rank 4–20 with real volume? (enabled for boyer-global) What moved up or dropped since yesterday? Which domains compete for our keywords? Did Authority Score, backlinks or Site Health change? | Semrush Analytics API (`domain_ranks`, `domain_organic`, `domain_organic_organic`, `phrase_this`), Backlinks API, Projects API (Site Audit) |
 | [`viral-radar`](modules/viral-radar/main.py) | Which short videos about visas, Green Cards and life in the US are beating their own account's baseline? Which hook formula and format do they use? | YouTube Data API v3; optional TikTok/Instagram adapters |
 | [`ai-visibility-geo`](modules/ai-visibility-geo/main.py) | Do AI assistants recommend Boyer, at what rank, next to which firms, citing which sites? What did we win or lose since yesterday? Are AI crawlers allowed, does `llms.txt` exist? | OpenAI Responses + web search, Gemini + Google Search grounding, Perplexity Sonar, Claude + web search |
 | [`competitor-spy`](modules/competitor-spy/main.py) | Which competitor changed offers ("ücretsiz ön görüşme"), fees or services? How do our reviews compare? | Page snapshots + diff, Google Places API, Meta Ad Library API |
