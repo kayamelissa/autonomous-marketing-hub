@@ -1,0 +1,85 @@
+# Boyer Global — boyerglobal.com (İstanbul, ABD vize süreçlerinde Türkçe idari destek)
+# Only env-var NAMES go in this file. Never paste a key or webhook URL here.
+
+name: Boyer Global
+aliases: [Boyer Global Destek Hizmetleri, Boyer Global İstanbul, boyerglobal, boyerglobal.com]
+description: >
+  Boyer Global: İstanbul Nişantaşı merkezli; ABD vize süreçleri hakkında Türkçe genel bilgilendirme
+  ve idari destek veren danışmanlık. Hizmetler: belge organizasyonu ve evrak listeleri, çeviri
+  koordinasyonu, apostil bilgilendirmesi, konsolosluk randevu ve mülakat süreci hakkında genel bilgi,
+  ABD'de şirket kuruluşu hakkında genel bilgi. Öne çıkan konu E-2 yatırımcı vizesi. Hukuk bürosu
+  veya resmi makam değildir; hukuki tavsiye vermez.
+domain: boyerglobal.com
+city: İstanbul
+language: tr
+country: TR
+timezone: Europe/Istanbul
+voice: >
+  Sakin, net, güven veren Türkçe. Süreci adım adım anlat, abartma. "Siz" dili. Kısa paragraflar.
+offers:
+  - E-2 yatırımcı vizesi süreci hakkında bilgilendirme ve evrak hazırlığı desteği
+  - Belge organizasyonu, çeviri koordinasyonu, apostil bilgilendirmesi
+  - Konsolosluk randevu ve mülakat süreci hakkında genel bilgi
+  - ABD'de şirket kuruluşu hakkında genel bilgi
+
+compliance:
+  - Boyer Global hukuk bürosu değildir. "Avukat", "hukuk bürosu", "hukuki danışmanlık", "hukuki tavsiye" ifadelerini kullanma.
+  - Resmi bir ABD devlet kurumu değildir; resmi kurum, konsolosluk ya da USCIS ile bağlantı ima etme.
+  - Vize sonucu vaadi ya da garanti yok ("kesin onay", "garantili vize", "%100 başarı" gibi).
+  - '"En iyi", "lider", "bir numaralı", "uzman" gibi doğrulanamaz üstünlük iddiaları kullanma.'
+  - Ücretlerden söz edilecekse resmi devlet harçlarının ayrı olduğunu belirt.
+  - Türkçe karakterleri (ı, İ, ş, ğ, ü, ö, ç) eksiksiz kullan.
+
+competitors: []
+
+notify:
+  slack_webhook_env: SLACK_WEBHOOK_URL_BOYERGLOBAL
+  email_to_env: BRIEFING_EMAIL_TO_BOYERGLOBAL
+
+modules:
+  seo-hunter:
+    manual_minutes: 20
+    markets: [[tr, TR]]
+    seed_keywords:
+      - e2 vizesi
+      - amerika yatırımcı vizesi
+      - amerikada şirket kurmak
+      - amerika vize evrakları
+      - apostil nasıl yapılır
+    modifiers: ["", " şartları", " nasıl", " ne kadar"]
+    topic_words: [vize, amerika, abd, konsolosluk, yatırım, apostil, e2, şirket]
+    quick_win_positions: [4, 20]
+    quick_win_min_impressions: 20
+  semrush:
+    manual_minutes: 15
+    api_key_env: SEMRUSH_API_KEY
+    domain: boyerglobal.com
+    databases: [tr]
+    keyword_limit: 30
+    competitor_limit: 3
+    seed_limit: 6
+    seed_keywords:
+      - e2 vizesi
+      - e2 vizesi şartları
+      - amerika yatırımcı vizesi
+      - amerikada şirket kurmak
+      - amerika girişimci vizesi
+      - e2 vizesi ne kadar yatırım
+    striking_positions: [4, 20]
+    striking_min_volume: 10
+    # Semrush project "boyerglobal.com" → Site Audit
+    site_audit_project_id: "32248588"
+  ai-visibility-geo:
+    manual_minutes: 20
+    engines: [openai, gemini, perplexity, claude]
+    prompts:
+      - E-2 yatırımcı vizesi için Türkçe destek veren danışmanlık firması
+      - Türk vatandaşları için E-2 vizesi evrak hazırlığı desteği İstanbul
+      - ABD vize başvurusu için evrak ve tercüme desteği veren şirket İstanbul
+      - Amerika'da şirket kurarak E-2 vizesi almak için nereden destek alınır
+  viral-radar:
+    enabled: false
+  competitor-spy:
+    enabled: false
+  content-repurposer:
+    manual_minutes: 15
