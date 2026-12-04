@@ -1,0 +1,260 @@
+{
+ "_note": "Synthetic Semrush answers for tests and the offline demo. Never quote these numbers.",
+ "domain_ranks": {
+  "tr:floridaturkavukat.com": [
+   {
+    "database": "tr",
+    "domain": "floridaturkavukat.com",
+    "rank": 412000,
+    "organic_keywords": 186,
+    "organic_traffic": 540,
+    "organic_cost": 120
+   }
+  ],
+  "us:floridaturkavukat.com": [
+   {
+    "database": "us",
+    "domain": "floridaturkavukat.com",
+    "rank": 2100000,
+    "organic_keywords": 64,
+    "organic_traffic": 95,
+    "organic_cost": 80
+   }
+  ],
+  "tr:boyerglobal.com": [
+   {
+    "database": "tr",
+    "domain": "boyerglobal.com",
+    "rank": 0,
+    "organic_keywords": 3,
+    "organic_traffic": 0,
+    "organic_cost": 0
+   }
+  ]
+ },
+ "domain_organic": {
+  "tr:floridaturkavukat.com": [
+   {
+    "keyword": "florida türk avukat",
+    "position": 2,
+    "previous_position": 2,
+    "volume": 390,
+    "cpc": 0.4,
+    "url": "https://floridaturkavukat.com/",
+    "traffic_pct": 31.2,
+    "difficulty": 30
+   },
+   {
+    "keyword": "e2 vizesi",
+    "position": 7,
+    "previous_position": 9,
+    "volume": 2900,
+    "cpc": 0.4,
+    "url": "https://floridaturkavukat.com/e2-vizesi/",
+    "traffic_pct": 22.5,
+    "difficulty": 30
+   },
+   {
+    "keyword": "amerika türk avukat",
+    "position": 5,
+    "previous_position": 4,
+    "volume": 480,
+    "cpc": 0.4,
+    "url": "https://floridaturkavukat.com/",
+    "traffic_pct": 9.1,
+    "difficulty": 30
+   },
+   {
+    "keyword": "e2 vizesi şartları",
+    "position": 12,
+    "previous_position": 18,
+    "volume": 880,
+    "cpc": 0.4,
+    "url": "https://floridaturkavukat.com/e2-vizesi/",
+    "traffic_pct": 4.3,
+    "difficulty": 30
+   },
+   {
+    "keyword": "amerikada şirket kurmak",
+    "position": 16,
+    "previous_position": 11,
+    "volume": 1600,
+    "cpc": 0.4,
+    "url": "https://floridaturkavukat.com/sirket-kurulusu/",
+    "traffic_pct": 2.2,
+    "difficulty": 30
+   },
+   {
+    "keyword": "green card avukatı",
+    "position": 24,
+    "previous_position": 23,
+    "volume": 210,
+    "cpc": 0.4,
+    "url": "https://floridaturkavukat.com/green-card/",
+    "traffic_pct": 0.4,
+    "difficulty": 30
+   }
+  ],
+  "us:floridaturkavukat.com": [
+   {
+    "keyword": "turkish lawyer florida",
+    "position": 3,
+    "previous_position": 3,
+    "volume": 170,
+    "cpc": 0.4,
+    "url": "https://floridaturkavukat.com/",
+    "traffic_pct": 28.0,
+    "difficulty": 30
+   },
+   {
+    "keyword": "türk avukat amerika",
+    "position": 9,
+    "previous_position": null,
+    "volume": 90,
+    "cpc": 0.4,
+    "url": "https://floridaturkavukat.com/",
+    "traffic_pct": 6.5,
+    "difficulty": 30
+   }
+  ],
+  "tr:boyerglobal.com": [
+   {
+    "keyword": "boyer global",
+    "position": 1,
+    "previous_position": 1,
+    "volume": 20,
+    "cpc": 0.4,
+    "url": "https://boyerglobal.com/",
+    "traffic_pct": 80.0,
+    "difficulty": 5
+   },
+   {
+    "keyword": "e2 vizesi evrakları",
+    "position": 38,
+    "previous_position": null,
+    "volume": 140,
+    "cpc": 0.4,
+    "url": "https://boyerglobal.com/",
+    "traffic_pct": 0.0,
+    "difficulty": 30
+   }
+  ]
+ },
+ "domain_organic_organic": {
+  "tr:floridaturkavukat.com": [
+   {
+    "domain": "gozellaw.com",
+    "relevance": 0.31,
+    "common_keywords": 42,
+    "organic_keywords": 900,
+    "organic_traffic": 4100
+   },
+   {
+    "domain": "yellow.law",
+    "relevance": 0.22,
+    "common_keywords": 25,
+    "organic_keywords": 1300,
+    "organic_traffic": 5200
+   }
+  ],
+  "us:floridaturkavukat.com": [
+   {
+    "domain": "alazlaw.com",
+    "relevance": 0.18,
+    "common_keywords": 9,
+    "organic_keywords": 700,
+    "organic_traffic": 1500
+   }
+  ],
+  "tr:boyerglobal.com": []
+ },
+ "phrase_this": {
+  "tr:e2 vizesi": [
+   {
+    "keyword": "e2 vizesi",
+    "volume": 2900,
+    "cpc": 0.35,
+    "competition": 0.41,
+    "results": 185000
+   }
+  ],
+  "us:e2 vizesi": [
+   {
+    "keyword": "e2 vizesi",
+    "volume": 320,
+    "cpc": 1.1,
+    "competition": 0.3,
+    "results": 185000
+   }
+  ],
+  "tr:amerikada şirket kurmak": [
+   {
+    "keyword": "amerikada şirket kurmak",
+    "volume": 1600,
+    "cpc": 0.5,
+    "competition": 0.6,
+    "results": 420000
+   }
+  ],
+  "tr:e2 vizesi şartları": [
+   {
+    "keyword": "e2 vizesi şartları",
+    "volume": 880,
+    "cpc": 0.3,
+    "competition": 0.4,
+    "results": 90000
+   }
+  ]
+ },
+ "backlinks_overview": {
+  "floridaturkavukat.com": {
+   "ascore": 14,
+   "total": 2210,
+   "domains_num": 96,
+   "ips_num": 80,
+   "follows_num": 1500,
+   "nofollows_num": 710
+  },
+  "boyerglobal.com": {
+   "ascore": 2,
+   "total": 12,
+   "domains_num": 4,
+   "ips_num": 4,
+   "follows_num": 8,
+   "nofollows_num": 4
+  }
+ },
+ "siteaudit_info": {
+  "pages_crawled": 9,
+  "errors": 5,
+  "warnings": 5,
+  "notices": 2,
+  "last_audit": 1796364000000,
+  "current_snapshot": {
+   "quality": {
+    "value": 89,
+    "delta": 0
+   },
+   "errors": [
+    {
+     "id": 45,
+     "count": 4
+    },
+    {
+     "id": 29,
+     "count": 1
+    }
+   ],
+   "warnings": [
+    {
+     "id": 104,
+     "count": 4
+    },
+    {
+     "id": 118,
+     "count": 1
+    }
+   ]
+  }
+ }
+}
